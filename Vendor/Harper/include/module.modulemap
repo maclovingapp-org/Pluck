@@ -1,0 +1,5 @@
+module HarperFFI {
+    header "harper_ffi.h"
+    link "harper_ffi"
+    export *
+}

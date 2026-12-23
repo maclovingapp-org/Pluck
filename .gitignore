@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Build output (recreated by script/build_and_run.sh)
+build/
+dist/
+DerivedData/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Harper is built from source by script/build_harper.sh
+Vendor/Harper/lib/
+Vendor/HarperFFI/target/
+graphify-out/
