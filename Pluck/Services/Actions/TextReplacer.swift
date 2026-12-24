@@ -85,7 +85,7 @@ final class TextReplacer {
             return .replaced(method: .keystroke)
         }
         let transaction = PasteboardTransaction(pasteboard: pasteboard)
-        let outcome = await transaction.perform(temporaryText: replacement) {
+        let outcome = await transaction.perform(temporaryText: replacement) { [keystrokes] in
             await keystrokes.send(.paste)
         }
         onClipboardTransaction?(outcome)

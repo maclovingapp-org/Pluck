@@ -95,6 +95,8 @@ final class SelectionMonitor {
     /// The most recent frontmost app other than Pluck, for “Pause in Current App”.
     private(set) var lastExternalApplication: SourceApplication?
     private(set) var isRunning = false
+    /// Key presses and clicks in other apps, for telling the person's own Copy from Pluck's.
+    private(set) var userInputCount = 0
 
     init(
         accessibility: AccessibilityService,
@@ -394,6 +396,7 @@ final class SelectionMonitor {
     private func handle(_ event: GlobalEventMonitor.Event) {
         switch event {
         case .mouseDown(let location):
+            userInputCount &+= 1
             emit(.pointerDown(location))
         case .mouseUp(let location, let clickCount, let dragDistance, let modifiers):
             let isSelectionGesture = dragDistance >= 4 || clickCount >= 2 || modifiers.contains(.shift)
@@ -421,6 +424,7 @@ final class SelectionMonitor {
         case .scroll:
             emit(.scrolled)
         case .keyDown(let keyCode, let modifiers):
+            userInputCount &+= 1
             emit(.keyPressed(keyCode: keyCode, modifiers: modifiers))
         case .pointerMoved(let location):
             emit(.pointerMoved(location))

@@ -99,7 +99,7 @@ final class ActionExecutor {
             }
             guard await context.prepareTarget() else { return .targetChanged }
             let transaction = PasteboardTransaction(pasteboard: pasteboard)
-            guard await transaction.perform(temporaryText: clip, during: { await keystrokes.send(.paste) }) != .clipboardTooLarge else {
+            guard await transaction.perform(temporaryText: clip, during: { [keystrokes] in await keystrokes.send(.paste) }) != .clipboardTooLarge else {
                 return .recoverableError(Self.clipboardTooLargeMessage)
             }
             return .success(ActionFeedback(message: "Pasted as Plain Text"))

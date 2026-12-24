@@ -127,8 +127,11 @@ enum JSONFormatter {
         }
 
         private mutating func skipWhitespace() {
-            while index < text.endIndex, [" ", "\n", "\r", "\t", "\r\n"].contains(text[index]) {
-                advance()
+            while index < text.endIndex {
+                switch text[index] {
+                case " ", "\n", "\r", "\t", "\r\n": advance()
+                default: return
+                }
             }
         }
 

@@ -49,7 +49,13 @@ fn dialect_from(code: u32) -> Dialect {
 }
 
 fn lint(text: &str, dialect: Dialect) -> Vec<FfiLint> {
-    let mut guard = state().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut guard = state().lock().unwrap_or_else(|poisoned| {
+        // An earlier check panicked part-way and may have left the linter inconsistent.
+        state().clear_poison();
+        let mut guard = poisoned.into_inner();
+        *guard = None;
+        guard
+    });
     if guard.as_ref().map(|s| s.dialect != dialect).unwrap_or(true) {
         *guard = Some(State { dialect, linter: LintGroup::new_curated(FstDictionary::curated(), dialect) });
     }

@@ -120,12 +120,17 @@ struct StyleMemory: Sendable, Codable, Equatable {
         guard words.count >= 2 else { return nil }
         let candidates = phrases.filter { $0.count >= 2 || $0.isManual }
             .sorted { ($0.count, $0.lastUsed) > ($1.count, $1.lastUsed) }
-        for overlap in stride(from: min(4, words.count), through: 2, by: -1) {
+        let maximumOverlap = min(4, words.count)
+        // Split each phrase once, not once per overlap: this runs on every typing pause.
+        let split = candidates.map { phrase in
+            let phraseWords = PhraseExtractor.words(in: phrase.text)
+            return (phraseWords, phraseWords.prefix(maximumOverlap).map { $0.lowercased() })
+        }
+        for overlap in stride(from: maximumOverlap, through: 2, by: -1) {
             let tail = words.suffix(overlap).map { $0.lowercased() }
-            for phrase in candidates {
-                let phraseWords = PhraseExtractor.words(in: phrase.text)
+            for (phraseWords, lowercased) in split {
                 guard phraseWords.count >= overlap else { continue }
-                let head = phraseWords.prefix(overlap).map { $0.lowercased() }
+                let head = lowercased.prefix(overlap)
                 guard Array(head.dropLast()) == Array(tail.dropLast()), let lastHead = head.last else { continue }
                 if partial.isEmpty {
                     // The last word is complete: continue after it.
@@ -197,9 +202,11 @@ enum PhraseExtractor {
     static let minimumWords = 3
     static let maximumWords = 8
 
+    private static let edgePunctuation = CharacterSet(charactersIn: ".,;:!?\"“”()[]{}")
+
     static func words(in text: String) -> [String] {
         text.split { $0.isWhitespace }.map { word in
-            String(word).trimmingCharacters(in: CharacterSet(charactersIn: ".,;:!?\"“”()[]{}"))
+            String(word).trimmingCharacters(in: edgePunctuation)
         }.filter { !$0.isEmpty }
     }
 

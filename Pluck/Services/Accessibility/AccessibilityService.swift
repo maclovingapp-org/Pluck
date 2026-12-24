@@ -462,12 +462,23 @@ actor AccessibilityService {
         guard error == .success else { return .failed(error.rawValue) }
         let length = (text as NSString).length
         if let written = AXElementReader.string(for: CFRange(location: location, length: length), in: element) {
-            guard written == text else { return .notApplied }
+            guard written == text else {
+                let caret = AXElementReader.range(element, kAXSelectedTextRangeAttribute)
+                return Self.insertionMismatch(caretBefore: location, caretAfter: caret)
+            }
             if let after = AXElementReader.range(element, kAXSelectedTextRangeAttribute), after.location != location + length {
                 _ = AXElementReader.setRange(CFRange(location: location + length, length: 0), on: element)
             }
             return .applied
         }
+        return .appliedUnverified
+    }
+
+    /// The text after the insertion point isn't what Pluck wrote. If the cursor hasn't moved,
+    /// the app ignored the edit. If it has, the app took the text and changed it (smart
+    /// quotes, capitals), and pasting as well would insert it twice.
+    static func insertionMismatch(caretBefore: Int, caretAfter: CFRange?) -> AccessibilityWriteResult {
+        guard let caretAfter, caretAfter.location != caretBefore || caretAfter.length != 0 else { return .notApplied }
         return .appliedUnverified
     }
 

@@ -19,8 +19,11 @@ struct FileMemoryKeyProvider: MemoryKeyProviding {
     let url: URL
 
     func key() throws -> SymmetricKey {
-        if let data = try? Data(contentsOf: url), data.count == 32 {
-            return SymmetricKey(data: data)
+        if FileManager.default.fileExists(atPath: url.path) {
+            // A key that can't be read right now must not be replaced: the memory it
+            // encrypts would be lost for good.
+            let data = try Data(contentsOf: url)
+            if data.count == 32 { return SymmetricKey(data: data) }
         }
         let key = SymmetricKey(size: .bits256)
         let data = key.withUnsafeBytes { Data($0) }

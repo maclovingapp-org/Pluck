@@ -6,6 +6,13 @@ new version number automatically.
 
 ## Unreleased
 
+## 1.10.2 — 2026-12-24
+
+- What you copied is kept when you paste twice quickly, cancel a paste or a shortcut fails.
+- Suggestions are no longer inserted twice in apps that change text as it arrives.
+- An app that reports a wrong cursor position can no longer crash Pluck.
+- Checking long text is faster.
+
 ## 1.10.1 — 2026-12-19
 
 - The menu bar icon now matches the new app icon: a text selection with its two handles.

@@ -13,6 +13,8 @@ enum AXElementReader {
     static let manualAccessibilityAttribute = "AXManualAccessibility"
     /// The attribute VoiceOver sets; Chromium builds its accessibility tree in response.
     static let enhancedUserInterfaceAttribute = "AXEnhancedUserInterface"
+    /// Offsets beyond this can't be real text positions.
+    static let maximumTextOffset = Int(Int32.max)
 
     static func copyValue(_ element: AXUIElement, _ attribute: String) -> (AXError, CFTypeRef?) {
         var value: CFTypeRef?
@@ -49,7 +51,12 @@ enum AXElementReader {
         let axValue = value as! AXValue
         guard AXValueGetType(axValue) == .cfRange else { return nil }
         var range = CFRange()
-        return AXValueGetValue(axValue, .cfRange, &range) ? range : nil
+        guard AXValueGetValue(axValue, .cfRange, &range) else { return nil }
+        // The range comes from another app. Some report "nothing selected" as NSNotFound
+        // (Int.max); later arithmetic on such a value would overflow and crash Pluck.
+        guard range.location >= 0, range.length >= 0,
+              range.location <= maximumTextOffset, range.length <= maximumTextOffset else { return nil }
+        return range
     }
 
     static func rectValue(_ value: CFTypeRef) -> CGRect? {

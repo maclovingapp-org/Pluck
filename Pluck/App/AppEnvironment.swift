@@ -84,7 +84,7 @@ final class AppEnvironment {
             spellingLanguage: { dictionary.language }
         )
         let spelling = PersonalizedSpellingChecker(base: dictionary, memory: styleMemory)
-        qwenModel = QwenModelStore(directory: supportDirectory.appending(path: "Models"))
+        qwenModel = QwenModelStore(directory: (isRunningTests ? FileManager.default.temporaryDirectory : supportDirectory).appending(path: "Models"))
         let replacer = TextReplacer(accessibility: accessibility, pasteboard: pasteboard, keystrokes: keystrokes, localTargets: localTargets)
         let configurationStore = self.configurationStore
         let executor = ActionExecutor(

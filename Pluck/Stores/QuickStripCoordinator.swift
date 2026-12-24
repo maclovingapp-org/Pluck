@@ -410,7 +410,8 @@ final class QuickStripCoordinator: QuickStripIntents {
     }
 
     private func copySelectionThroughClipboard() async -> String? {
-        let fallback = ClipboardCopyFallback(pasteboard: pasteboard)
+        var fallback = ClipboardCopyFallback(pasteboard: pasteboard)
+        fallback.userInputCount = { [weak monitor] in monitor?.userInputCount ?? 0 }
         let text = await fallback.copySelection { [keystrokes] in
             await keystrokes.send(.copy)
         }
